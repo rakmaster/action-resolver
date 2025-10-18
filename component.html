@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VActionResolver Component - Interactive Documentation</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    #app {
+      padding: 0 20px 40px 20px;
+    }
+
+    .section-header {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+      margin: 40px 0 20px 0;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    /* Playground Styles */
+    .playground-card {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 60px;
+    }
+
+    .playground-controls {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .control-input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .control-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .control-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-checkbox input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .control-checkbox label {
+      font-size: 14px;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .playground-preview {
+      background: #f8f9fa;
+      padding: 32px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .playground-code {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .code-tag {
+      color: #569cd6;
+    }
+
+    .code-attr {
+      color: #9cdcfe;
+    }
+
+    .code-value {
+      color: #ce9178;
+    }
+
+    /* VActionResolver Styles */
+    .v-action-resolver {
+      --resolver-primary: #667eea;
+      --resolver-success: #48bb78;
+      --resolver-failure: #f56565;
+      --resolver-critical: #ed8936;
+      --resolver-border: #e2e8f0;
+      --resolver-bg: #ffffff;
+      --resolver-text: #2d3748;
+      
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--resolver-bg);
+      border: 2px solid var(--resolver-border);
+      border-radius: 12px;
+      padding: 20px;
+      color: var(--resolver-text);
+      max-width: 400px;
+    }
+
+    .resolver-action {
+      margin-bottom: 16px;
+    }
+
+    .roll-button {
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--resolver-primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .roll-button:hover:not(:disabled) {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .roll-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .resolver-result {
+      text-align: center;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .result-success {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+    }
+
+    .result-failure {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+      color: white;
+    }
+
+    .outcome-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .result-total {
+      margin-bottom: 12px;
+    }
+
+    .total-number {
+      font-size: 48px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .vs-target {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-left: 8px;
+    }
+
+    .result-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 14px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .breakdown-label {
+      opacity: 0.8;
+    }
+
+    .breakdown-value {
+      font-weight: 600;
+    }
+
+    .roll-details {
+      margin-top: 12px;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .detail-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .props-list {
+      background: #f8f9fa;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+    }
+
+    .props-list code {
+      background: white;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #667eea;
+      font-family: 'Monaco', 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">🎲 ActionResolver</div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="component.html" class="active">Component</a>
+        <a href="https://github.com/rakmaster/action-resolver" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="app">
+    <section style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 60px 20px; margin: 0 -20px 40px -20px;">
+      <div class="container">
+        <h1 style="margin-bottom: 8px; color: white;">VActionResolver Component</h1>
+        <p style="opacity: 0.9; margin-bottom: 40px; color: white;">Interactive playground - adjust the controls to see live updates</p>
+
+        <!-- Interactive Playground -->
+        <div class="playground-card">
+          <div class="playground-controls">
+            <div class="control-grid">
+              <div class="control-group">
+                <label class="control-label">Dice</label>
+                <input v-model="playground.dice" class="control-input" placeholder="e.g., d20">
+              </div>
+              <div class="control-group">
+                <label class="control-label">Target DC</label>
+                <input v-model.number="playground.target" type="number" class="control-input" placeholder="e.g., 15">
+              </div>
+              <div class="control-group">
+                <label class="control-label">Comparison</label>
+                <select v-model="playground.comparison" class="control-input">
+                  <option value="meet-or-beat">Meet or Beat</option>
+                  <option value="beat">Beat</option>
+                  <option value="under">Under</option>
+                  <option value="under-or-equal">Under or Equal</option>
+                </select>
+              </div>
+            </div>
+            <div class="control-grid" style="margin-top: 16px;">
+              <div class="control-checkbox">
+                <input type="checkbox" id="advantage" v-model="playground.advantage">
+                <label for="advantage">Advantage</label>
+              </div>
+              <div class="control-checkbox">
+                <input type="checkbox" id="disadvantage" v-model="playground.disadvantage">
+                <label for="disadvantage">Disadvantage</label>
+              </div>
+              <div class="control-checkbox">
+                <input type="checkbox" id="show-breakdown" v-model="playground.showBreakdown">
+                <label for="show-breakdown">Show Breakdown</label>
+              </div>
+              <div class="control-checkbox">
+                <input type="checkbox" id="show-roll-details" v-model="playground.showRollDetails">
+                <label for="show-roll-details">Show Roll Details</label>
+              </div>
+            </div>
+          </div>
+          <div class="playground-preview">
+            <v-action-resolver
+              :dice="playground.dice"
+              :modifiers="playground.modifiers"
+              :target="playground.target"
+              :comparison="playground.comparison"
+              :advantage="playground.advantage"
+              :disadvantage="playground.disadvantage"
+              :show-breakdown="playground.showBreakdown"
+              :show-roll-details="playground.showRollDetails"
+            ></v-action-resolver>
+          </div>
+          <div class="playground-code">
+            <span class="code-tag">&lt;v-action-resolver</span><br>
+            <span class="code-attr">  dice</span>=<span class="code-value">"{{ playground.dice }}"</span><br>
+            <span class="code-attr">  :modifiers</span>=<span class="code-value">"modifiers"</span><br>
+            <span class="code-attr">  :target</span>=<span class="code-value">"{{ playground.target }}"</span><br>
+            <span class="code-attr" v-if="playground.comparison !== 'meet-or-beat'">  comparison</span>=<span class="code-value" v-if="playground.comparison !== 'meet-or-beat'">"{{ playground.comparison }}"</span><br v-if="playground.comparison !== 'meet-or-beat'">
+            <span class="code-attr" v-if="playground.advantage">  advantage</span><br v-if="playground.advantage">
+            <span class="code-attr" v-if="playground.disadvantage">  disadvantage</span><br v-if="playground.disadvantage">
+            <span class="code-attr" v-if="playground.showBreakdown">  show-breakdown</span><br v-if="playground.showBreakdown">
+            <span class="code-attr" v-if="playground.showRollDetails">  show-roll-details</span><br v-if="playground.showRollDetails">
+            <span class="code-tag">/&gt;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <h2 class="section-header">Use Cases</h2>
+      <div class="demo-grid">
+        <!-- Attack Roll -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">Attack Roll</div>
+          <div class="demo-description">
+            Roll d20 + modifiers vs enemy AC
+          </div>
+          <v-action-resolver
+            dice="d20"
+            :modifiers="examples.attack"
+            :target="18"
+            show-breakdown
+          ></v-action-resolver>
+          <div class="code-block">&lt;v-action-resolver dice="d20" :modifiers="attackMods" :target="enemyAC" /&gt;</div>
+        </div>
+
+        <!-- Skill Check -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">Skill Check</div>
+          <div class="demo-description">
+            Athletics check with advantage
+          </div>
+          <v-action-resolver
+            dice="d20"
+            :modifiers="examples.skill"
+            :target="15"
+            advantage
+            show-roll-details
+          ></v-action-resolver>
+          <div class="code-block">&lt;v-action-resolver dice="d20" :modifiers="skillMods" :target="15" advantage /&gt;</div>
+        </div>
+
+        <!-- Saving Throw -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">Saving Throw</div>
+          <div class="demo-description">
+            Constitution save vs spell DC
+          </div>
+          <v-action-resolver
+            dice="d20"
+            :modifiers="examples.save"
+            :target="16"
+            show-breakdown
+            roll-button-text="Save!"
+          ></v-action-resolver>
+          <div class="code-block">&lt;v-action-resolver dice="d20" :modifiers="saveMods" :target="spellDC" /&gt;</div>
+        </div>
+      </div>
+
+      <h2 class="section-header">Game Systems</h2>
+      <div class="demo-grid">
+        <!-- D&D 5e -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">D&D 5e</div>
+          <div class="demo-description">
+            Standard d20 + modifiers, meet or beat DC
+          </div>
+          <v-action-resolver
+            dice="d20"
+            :modifiers="examples.dnd5e"
+            :target="15"
+            comparison="meet-or-beat"
+            show-breakdown
+          ></v-action-resolver>
+        </div>
+
+        <!-- Call of Cthulhu -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">Call of Cthulhu</div>
+          <div class="demo-description">
+            Roll d100 under skill value
+          </div>
+          <v-action-resolver
+            dice="d100"
+            :target="45"
+            comparison="under-or-equal"
+            show-breakdown
+          ></v-action-resolver>
+        </div>
+
+        <!-- Initiative -->
+        <div class="demo-card-wrapper">
+          <div class="demo-title">Initiative</div>
+          <div class="demo-description">
+            Auto-roll initiative on mount
+          </div>
+          <v-action-resolver
+            dice="d20"
+            :modifiers="examples.initiative"
+            auto-roll
+            show-breakdown
+          ></v-action-resolver>
+        </div>
+      </div>
+
+      <h2 class="section-header" id="api">Available Props</h2>
+      <div class="demo-card-wrapper">
+        <div class="props-list">
+          <code>dice</code> - Dice notation (default: 'd20')<br>
+          <code>modifiers</code> - Array of ModifierSource objects<br>
+          <code>target</code> - Target number/DC to beat<br>
+          <code>comparison</code> - 'meet-or-beat' | 'beat' | 'under' | 'under-or-equal'<br>
+          <code>advantage</code> - Roll with advantage (2d20, take higher)<br>
+          <code>disadvantage</code> - Roll with disadvantage (2d20, take lower)<br>
+          <code>autoRoll</code> - Automatically roll on mount<br>
+          <code>showBreakdown</code> - Display detailed breakdown<br>
+          <code>showRollDetails</code> - Show individual die rolls<br>
+          <code>showHistory</code> - Show roll history<br>
+          <code>historyLimit</code> - Maximum history items (default: 10)<br>
+          <code>rollButtonText</code> - Button text (default: 'Roll')<br>
+          <code>compact</code> - Compact display mode<br>
+          <code>disabled</code> - Disable rolling<br>
+          <code>systemConfig</code> - Game system configuration
+        </div>
+      </div>
+
+      <h2 class="section-header">Available Events</h2>
+      <div class="demo-card-wrapper">
+        <div class="props-list">
+          <code>@roll</code> - Emitted on every roll with ActionResult<br>
+          <code>@success</code> - Emitted on successful roll<br>
+          <code>@failure</code> - Emitted on failed roll<br>
+          <code>@critical</code> - Emitted on critical success<br>
+          <code>@fumble</code> - Emitted on critical failure
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const { createApp } = Vue;
+
+    // Inline dice roller
+    function rollDice(notation) {
+      const match = notation.match(/^d(\d+)$/);
+      if (!match) return 10;
+      const sides = parseInt(match[1]);
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    // Inline VActionResolver component
+    const VActionResolver = {
+      template: `
+        <div class="v-action-resolver">
+          <div class="resolver-action">
+            <button @click="performAction" :disabled="rolling" class="roll-button">
+              {{ rolling ? 'Rolling...' : (rollButtonText || 'Roll') }}
+            </button>
+          </div>
+          <div v-if="result" class="resolver-result" :class="resultClass">
+            <div class="outcome-badge">{{ formatOutcome(result.outcome) }}</div>
+            <div class="result-total">
+              <span class="total-number">{{ result.total }}</span>
+              <span v-if="result.target" class="vs-target">vs {{ result.target }}</span>
+            </div>
+            <div v-if="showBreakdown" class="result-breakdown">
+              <div class="breakdown-item">
+                <span class="breakdown-label">Rolled:</span>
+                <span class="breakdown-value">{{ result.rolled }}</span>
+              </div>
+              <div v-if="result.modifiers !== 0" class="breakdown-item">
+                <span class="breakdown-label">Modifiers:</span>
+                <span class="breakdown-value">{{ formatModifier(result.modifiers) }}</span>
+              </div>
+              <div v-if="result.margin !== 0" class="breakdown-item">
+                <span class="breakdown-label">Margin:</span>
+                <span class="breakdown-value">{{ formatModifier(result.margin) }}</span>
+              </div>
+            </div>
+            <div v-if="showRollDetails && result.rolls" class="roll-details">
+              <span v-if="result.advantage" class="detail-tag">Advantage</span>
+              <span v-if="result.disadvantage" class="detail-tag">Disadvantage</span>
+              <span>[{{ result.rolls.join(', ') }}]</span>
+            </div>
+          </div>
+        </div>
+      `,
+      props: {
+        dice: { type: String, default: 'd20' },
+        modifiers: { type: Array, default: () => [] },
+        target: { type: Number },
+        comparison: { type: String, default: 'meet-or-beat' },
+        advantage: { type: Boolean, default: false },
+        disadvantage: { type: Boolean, default: false },
+        autoRoll: { type: Boolean, default: false },
+        showBreakdown: { type: Boolean, default: false },
+        showRollDetails: { type: Boolean, default: false },
+        rollButtonText: { type: String }
+      },
+      data() {
+        return {
+          rolling: false,
+          result: null
+        };
+      },
+      computed: {
+        totalModifiers() {
+          return this.modifiers.reduce((sum, mod) => sum + mod.value, 0);
+        },
+        resultClass() {
+          if (!this.result) return '';
+          return `result-${this.result.success ? 'success' : 'failure'}`;
+        }
+      },
+      mounted() {
+        if (this.autoRoll) {
+          this.performAction();
+        }
+      },
+      methods: {
+        performAction() {
+          this.rolling = true;
+          
+          setTimeout(() => {
+            let rolled, rolls;
+            
+            if (this.advantage || this.disadvantage) {
+              const roll1 = rollDice(this.dice);
+              const roll2 = rollDice(this.dice);
+              rolls = [roll1, roll2];
+              rolled = this.advantage ? Math.max(roll1, roll2) : Math.min(roll1, roll2);
+            } else {
+              rolled = rollDice(this.dice);
+              rolls = [rolled];
+            }
+            
+            const total = rolled + this.totalModifiers;
+            
+            let success = false;
+            let margin = 0;
+            
+            if (this.target !== undefined) {
+              margin = total - this.target;
+              
+              switch (this.comparison) {
+                case 'meet-or-beat':
+                  success = total >= this.target;
+                  break;
+                case 'beat':
+                  success = total > this.target;
+                  break;
+                case 'under':
+                  success = total < this.target;
+                  margin = this.target - total;
+                  break;
+                case 'under-or-equal':
+                  success = total <= this.target;
+                  margin = this.target - total;
+                  break;
+              }
+            }
+            
+            let outcome;
+            if (rolled === 20 && success) {
+              outcome = 'critical-success';
+            } else if (rolled === 1 && !success) {
+              outcome = 'critical-failure';
+            } else if (success) {
+              outcome = 'success';
+            } else {
+              outcome = 'failure';
+            }
+            
+            this.result = {
+              rolled,
+              modifiers: this.totalModifiers,
+              total,
+              target: this.target,
+              success,
+              outcome,
+              margin,
+              rolls,
+              advantage: this.advantage,
+              disadvantage: this.disadvantage
+            };
+            
+            this.rolling = false;
+          }, 300);
+        },
+        formatOutcome(outcome) {
+          const map = {
+            'critical-success': 'Critical Success!',
+            'success': 'Success',
+            'failure': 'Failure',
+            'critical-failure': 'Critical Failure!'
+          };
+          return map[outcome];
+        },
+        formatModifier(value) {
+          return value >= 0 ? `+${value}` : `${value}`;
+        }
+      }
+    };
+
+    createApp({
+      components: {
+        'v-action-resolver': VActionResolver
+      },
+      data() {
+        return {
+          playground: {
+            dice: 'd20',
+            modifiers: [
+              { id: '1', label: 'Strength', value: 3 },
+              { id: '2', label: 'Proficiency', value: 3 },
+              { id: '3', label: 'Magic Weapon', value: 1 }
+            ],
+            target: 15,
+            comparison: 'meet-or-beat',
+            advantage: false,
+            disadvantage: false,
+            showBreakdown: true,
+            showRollDetails: false
+          },
+          examples: {
+            attack: [
+              { id: '1', label: 'Strength', value: 3 },
+              { id: '2', label: 'Proficiency', value: 3 },
+              { id: '3', label: '+1 Weapon', value: 1 }
+            ],
+            skill: [
+              { id: '1', label: 'Strength', value: 3 },
+              { id: '2', label: 'Proficiency', value: 3 }
+            ],
+            save: [
+              { id: '1', label: 'Constitution', value: 2 },
+              { id: '2', label: 'Proficiency', value: 3 }
+            ],
+            dnd5e: [
+              { id: '1', label: 'Ability', value: 3 },
+              { id: '2', label: 'Proficiency', value: 3 }
+            ],
+            initiative: [
+              { id: '1', label: 'Dexterity', value: 2 }
+            ]
+          }
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
